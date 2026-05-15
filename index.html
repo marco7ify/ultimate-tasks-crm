@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultimate Tasks CRM</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="brand-icon">⚡</div>
+        <span>Ultimate Tasks CRM</span>
+      </div>
+
+      <div class="user-badge" id="userBadge">
+        <div class="user-avatar" id="currentUserAvatar" style="background: var(--role-upper);">SA</div>
+        <div class="user-info">
+          <div class="user-name" id="currentUserName">Sarah Anderson</div>
+          <span class="user-role role-upper" id="currentUserRole">Upper Management</span>
+        </div>
+        <span class="user-switch-icon">▼</span>
+        <div class="user-dropdown" id="userDropdown"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">My Workspace</div>
+        <button class="sidebar-item" data-view="dashboard" id="dashboardSidebarBtn" style="display:none;">
+          <span>📊</span><span>Dashboard</span>
+        </button>
+        <button class="sidebar-item active" data-view="tasks" data-filter="all">
+          <span>📋</span><span>All Tasks</span>
+          <span class="sidebar-count" id="count-all">0</span>
+        </button>
+        <button class="sidebar-item" data-view="tasks" data-filter="my">
+          <span>👤</span><span>My Tasks</span>
+          <span class="sidebar-count" id="count-my">0</span>
+        </button>
+        <button class="sidebar-item" data-view="tasks" data-filter="today">
+          <span>☀️</span><span>Today</span>
+          <span class="sidebar-count" id="count-today">0</span>
+        </button>
+        <button class="sidebar-item" data-view="tasks" data-filter="week">
+          <span>📅</span><span>This Week</span>
+          <span class="sidebar-count" id="count-week">0</span>
+        </button>
+        <button class="sidebar-item" data-view="tasks" data-filter="overdue">
+          <span>⚠️</span><span>Overdue</span>
+          <span class="sidebar-count" id="count-overdue">0</span>
+        </button>
+        <button class="sidebar-item" data-view="tasks" data-filter="done">
+          <span>✅</span><span>Completed</span>
+          <span class="sidebar-count" id="count-done">0</span>
+        </button>
+        <div id="sidebarPersonalProjects"></div>
+      </div>
+
+      <div class="sidebar-section" id="delegationsSection">
+        <div class="sidebar-section-header">
+          Delegations
+        </div>
+        <button class="sidebar-item" data-view="delegations" data-filter="outgoing">
+          <span>📤</span><span>Delegated by Me</span>
+          <span class="sidebar-count" id="count-delegated-outgoing">0</span>
+          <span class="sidebar-alert-badge" id="delegated-outgoing-overdue" style="display:none;">⚠️</span>
+          <span class="sidebar-alert-badge warning" id="delegated-outgoing-soon" style="display:none;">⏰</span>
+        </button>
+        <button class="sidebar-item" data-view="delegations" data-filter="incoming">
+          <span>📥</span><span>Delegated to Me</span>
+          <span class="sidebar-count" id="count-delegated-incoming">0</span>
+          <span class="sidebar-alert-badge" id="delegated-incoming-overdue" style="display:none;">⚠️</span>
+          <span class="sidebar-alert-badge warning" id="delegated-incoming-soon" style="display:none;">⏰</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section" id="escalationsSection">
+        <div class="sidebar-section-header">
+          Escalations & Approvals
+        </div>
+        <button class="sidebar-item" data-view="escalations" data-filter="pending">
+          <span>🚨</span><span>Pending Approval</span>
+          <span class="sidebar-count" id="count-escalations-pending">0</span>
+          <span class="sidebar-alert-badge" id="escalations-urgent" style="display:none;">🔴</span>
+        </button>
+        <button class="sidebar-item" data-view="escalations" data-filter="sent">
+          <span>📤</span><span>Sent for Review</span>
+          <span class="sidebar-count" id="count-escalations-sent">0</span>
+        </button>
+        <button class="sidebar-item" data-view="priorityQueue">
+          <span>⚡</span><span>Priority Queue</span>
+          <span class="sidebar-count" id="count-priority-queue">0</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section" id="shiftsSection">
+        <div class="sidebar-section-header">
+          Shift Management
+          <button class="sidebar-add-btn" id="manageShiftsBtn" title="Manage Shifts">⚙️</button>
+        </div>
+        <button class="sidebar-item" data-view="shifts">
+          <span>🕐</span><span>Shift Board</span>
+        </button>
+        <button class="sidebar-item" data-view="shiftSchedule">
+          <span>📅</span><span>My Schedule</span>
+        </button>
+        <button class="sidebar-item" data-view="callbacks" id="sidebarCallbacksBtn">
+          <span>📞</span><span>Callbacks</span>
+          <span class="sidebar-count sidebar-count-urgent" id="callbackSidebarBadge" aria-label="Overdue callbacks"></span>
+        </button>
+        <div id="sidebarCurrentShift" style="padding: 12px; background: var(--bg-hover); border-radius: 8px; margin-top: 8px;">
+          <!-- Current shift info displayed here -->
+        </div>
+      </div>
+
+      <div class="sidebar-section" id="teamSection">
+        <div class="sidebar-section-header">
+          Team
+          <button class="sidebar-add-btn" id="addUserBtn" title="Add Team Member">+</button>
+        </div>
+        <button class="sidebar-item" data-view="team">
+          <span>👥</span><span>Team Workspace</span>
+        </button>
+        <div id="sidebarTeam"></div>
+      </div>
+
+      <div class="sidebar-section" id="notesSection">
+        <div class="sidebar-section-header">
+          Notes
+          <button class="sidebar-add-btn" id="addNotebookBtn" title="Add Notebook">+</button>
+        </div>
+        <button class="sidebar-item" data-view="notes">
+          <span>📝</span><span>Notes Workspace</span>
+        </button>
+        <div id="sidebarNotebooks"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">
+          Projects
+          <button class="sidebar-add-btn" id="addProjectBtn" title="Add Project">+</button>
+        </div>
+        <div id="sidebarProjects"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-item" data-view="settings">
+        <span>⚙️</span><span>Settings</span>
+      </button>
+      <button class="sidebar-item danger" id="resetBtn">
+        <span>🗑</span><span>Reset All Data</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
+  <button class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar" title="Menu">☰</button>
+
+  <main class="main">
+    <div class="main-scroll">
+
+      <!-- TASKS VIEW -->
+      <section id="viewTasks">
+        <div class="header-row">
+          <h1 class="page-title" id="pageTitle">📋 All Tasks</h1>
+          <div class="header-controls">
+            <div class="search-wrapper">
+              <input type="search" class="search-input" id="searchInput" placeholder="Search tasks, people, projects..." aria-label="Search tasks people and projects">
+            </div>
+            <button class="btn-icon" id="advancedSearchBtn" title="Advanced Search" aria-label="Open advanced search">🔎</button>
+            <button class="btn-icon notification-bell" id="notificationBell" title="Notifications" aria-label="Show notifications">
+              🔔
+              <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+            </button>
+            <button class="btn-icon" id="themeToggle" title="Toggle Theme" aria-label="Toggle color theme">🌙</button>
+            <button class="btn-icon" id="shortcutsHelpBtn" title="Keyboard Shortcuts (press ?)" aria-label="Keyboard shortcuts">⌨️</button>
+            <div class="view-toggle-group" id="viewToggleGroup">
+              <button class="view-toggle active" data-mode="list">List</button>
+              <button class="view-toggle" data-mode="schedule">Schedule</button>
+              <button class="view-toggle" data-mode="board">Board</button>
+              <button class="view-toggle" data-mode="calendar">Calendar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-bar" id="statsBar">
+          <div class="stat-card accent">
+            <div class="stat-label">Total Tasks</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-sub">Across all projects</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" id="statCompleted">0</div>
+            <div class="stat-sub">This week</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value" id="statInProgress">0</div>
+            <div class="stat-sub">Active tasks</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-label">Overdue</div>
+            <div class="stat-value" id="statOverdue">0</div>
+            <div class="stat-sub">Needs attention</div>
+          </div>
+          <div class="stat-card accent" style="cursor:pointer;" id="workloadStatCard" title="View Team Workload">
+            <div class="stat-label">Workload</div>
+            <div class="stat-value">📊</div>
+            <div class="stat-sub">View distribution</div>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-btn active" data-filter="all">📋 All</button>
+          <button class="filter-btn" data-filter="my">👤 My Tasks</button>
+          <button class="filter-btn" data-filter="team" id="teamTasksFilterBtn" style="display:none;">👥 Team</button>
+          <button class="filter-btn" data-filter="delegated">📤 Delegated</button>
+          <button class="filter-btn" data-filter="today">☀️ Today</button>
+          <button class="filter-btn" data-filter="week">📅 Week</button>
+          <button class="filter-btn" data-filter="overdue">⚠️ Overdue</button>
+          <button class="filter-btn" data-filter="done">✅ Done</button>
+          <button class="btn btn-secondary btn-xs" id="savedFiltersBtn" title="Show saved filters">💾 Filters</button>
+          <button class="btn btn-secondary btn-xs" id="clearSearchBtn" title="Clear search" style="display:none;">✕ Clear</button>
+        </div>
+
+        <div class="input-row">
+          <div class="input-icon">+</div>
+          <input type="text" class="task-input" id="taskInput" placeholder="Add a new task..." aria-label="Add a new task">
+          <div class="input-controls">
+            <select class="input-select" id="inputTemplate" title="Use Template">
+              <option value="">📋 From Template</option>
+            </select>
+            <select class="input-select" id="inputType">
+              <option value="task" selected>📋 Task</option>
+              <option value="event">📅 Event</option>
+            </select>
+            <select class="input-select" id="inputStatus">
+              <option value="todo" selected>📝 Todo</option>
+              <option value="in-progress">🔄 In Progress</option>
+              <option value="in-review">👀 In Review</option>
+              <option value="blocked">🚫 Blocked</option>
+              <option value="testing">🧪 Testing</option>
+            </select>
+            <select class="input-select" id="inputPriority">
+              <option value="low" selected>🟢 Low</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+            <select class="input-select" id="inputAssignee"></select>
+            <select class="input-select" id="inputProject"></select>
+            <input type="date" class="input-date" id="inputDate">
+            <input type="time" class="input-time" id="inputTime">
+            <input type="number" class="input-select" id="inputTimeEstimate" placeholder="Est. (min)" style="width:80px;" title="Time Estimate (minutes)">
+            <button class="btn btn-primary btn-sm" id="addTaskBtn">Add Task</button>
+          </div>
+        </div>
+
+        <div class="tasks-container" id="tasksContainer"></div>
+      </section>
+
+      <!-- TEAM WORKSPACE -->
+      <section id="viewTeam" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title">👥 Team Workspace</h1>
+          <div class="header-controls">
+            <button class="btn btn-primary btn-sm" id="addTeamMemberBtn">+ Add Team Member</button>
+            <div class="team-filter-wrapper">
+              <button class="btn btn-secondary btn-sm" id="teamFilterSettingsBtn" aria-haspopup="true" aria-expanded="false">⚙️ Filters</button>
+              <div class="team-filter-popover" id="teamFilterPopover" role="menu" aria-hidden="true">
+                <div class="team-filter-popover-title">Filter Team Workspace</div>
+                <label class="team-filter-row">
+                  <span>Role</span>
+                  <select id="teamFilterRole">
+                    <option value="">All roles</option>
+                    <option value="upper">Upper Management</option>
+                    <option value="manager">Manager</option>
+                    <option value="lead">Lead</option>
+                    <option value="employee">Employee</option>
+                  </select>
+                </label>
+                <label class="team-filter-row">
+                  <span>Shift</span>
+                  <select id="teamFilterShift">
+                    <option value="">All shifts</option>
+                  </select>
+                </label>
+                <label class="team-filter-row">
+                  <span>Project</span>
+                  <select id="teamFilterProject">
+                    <option value="">All projects</option>
+                  </select>
+                </label>
+                <label class="team-filter-row">
+                  <input type="checkbox" id="teamFilterOnlyReports">
+                  <span>Only my direct reports</span>
+                </label>
+                <label class="team-filter-row">
+                  <input type="checkbox" id="teamFilterHideEmpty">
+                  <span>Hide members with no pending tasks</span>
+                </label>
+                <label class="team-filter-row">
+                  <input type="checkbox" id="teamFilterOverloadedOnly">
+                  <span>Only overloaded (utilization &ge; 80%)</span>
+                </label>
+                <div class="team-filter-actions">
+                  <button class="btn btn-secondary btn-xs" id="teamFilterClearBtn">Clear</button>
+                  <button class="btn btn-primary btn-xs" id="teamFilterApplyBtn">Apply</button>
+                </div>
+              </div>
+            </div>
+            <div class="team-saved-views-wrapper">
+              <select class="input-select" id="teamSavedViewSelect" title="Saved views" style="min-width: 160px;">
+                <option value="">Saved views…</option>
+              </select>
+              <button class="btn btn-secondary btn-xs" id="teamSaveViewBtn" title="Save current filters">💾</button>
+              <button class="btn btn-secondary btn-xs" id="teamDeleteViewBtn" title="Delete saved view">🗑</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="backFromTeamBtn">← Back</button>
+          </div>
+        </div>
+
+        <!-- Mode tabs + search -->
+        <div class="team-workspace-toolbar">
+          <div class="team-mode-tabs" role="tablist" aria-label="Team workspace mode">
+            <button class="team-mode-tab active" data-mode="cards" role="tab" aria-selected="true" title="Cards — member cards with task previews">🗂 Cards</button>
+            <button class="team-mode-tab" data-mode="rows" role="tab" aria-selected="false" title="Rows — compact sortable table">📋 Rows</button>
+            <button class="team-mode-tab" data-mode="timeline" role="tab" aria-selected="false" title="Timeline — member × day swim-lane grid">📆 Timeline</button>
+            <button class="team-mode-tab" data-mode="matrix" role="tab" aria-selected="false" title="Matrix — member × project heatmap">🔀 Matrix</button>
+          </div>
+          <input type="text" class="team-workspace-search" id="teamWorkspaceSearch" placeholder="Search people or tasks…" aria-label="Search team workspace">
+          <div class="team-timeline-range hidden" id="teamTimelineRangeWrapper">
+            <label for="teamTimelineRange" style="font-size: 0.85rem; color: var(--text-muted);">Range:</label>
+            <select class="input-select" id="teamTimelineRange" style="min-width: 110px;">
+              <option value="7">Next 7 days</option>
+              <option value="14" selected>Next 14 days</option>
+              <option value="30">Next 30 days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Aggregate stats -->
+        <div class="stats-bar">
+          <div class="stat-card accent">
+            <div class="stat-label">Team Size</div>
+            <div class="stat-value" id="teamSize">0</div>
+            <div class="stat-sub" id="teamSizeSub">Active members</div>
+          </div>
+          <div class="stat-card success">
+            <div class="stat-label">Tasks Completed</div>
+            <div class="stat-value" id="teamCompleted">0</div>
+            <div class="stat-sub">All time</div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-label">Pending Tasks</div>
+            <div class="stat-value" id="teamPending">0</div>
+            <div class="stat-sub">Assigned to team</div>
+          </div>
+          <div class="stat-card danger">
+            <div class="stat-label">Overloaded</div>
+            <div class="stat-value" id="teamOverloaded">0</div>
+            <div class="stat-sub">Utilization &ge; 80%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg Utilization</div>
+            <div class="stat-value" id="teamAvgUtilization">0%</div>
+            <div class="stat-sub">Composite score</div>
+          </div>
+        </div>
+
+        <!-- Active filter chips -->
+        <div class="team-active-filters" id="teamActiveFilters" aria-live="polite"></div>
+
+        <!-- Mode containers -->
+        <div class="team-mode-container active" id="teamModeCards" data-mode="cards">
+          <div class="team-grid" id="teamGrid"></div>
+        </div>
+        <div class="team-mode-container" id="teamModeRows" data-mode="rows">
+          <div id="teamRowsWrapper"></div>
+        </div>
+        <div class="team-mode-container" id="teamModeTimeline" data-mode="timeline">
+          <div id="teamTimelineWrapper"></div>
+        </div>
+        <div class="team-mode-container" id="teamModeMatrix" data-mode="matrix">
+          <div id="teamMatrixWrapper"></div>
+        </div>
+      </section>
+
+      <!-- USER TASKS VIEW -->
+      <section id="viewUserTasks" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title" id="userTasksTitle">👤 User Tasks</h1>
+          <div class="header-controls">
+            <button class="btn btn-primary btn-sm" id="delegateToUserBtn">+ Delegate Task</button>
+            <button class="btn btn-secondary btn-sm" id="backFromUserTasksBtn">← Back</button>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="userFilterBar">
+          <button class="filter-btn active" data-filter="all">📋 All</button>
+          <button class="filter-btn" data-filter="today">☀️ Today</button>
+          <button class="filter-btn" data-filter="week">📅 Week</button>
+          <button class="filter-btn" data-filter="overdue">⚠️ Overdue</button>
+          <button class="filter-btn" data-filter="done">✅ Done</button>
+        </div>
+
+        <div class="tasks-container" id="userTasksContainer"></div>
+      </section>
+
+      <!-- PROJECT VIEW -->
+      <section id="viewProject" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title" id="projectTitle">📁 Project</h1>
+          <div class="header-controls">
+            <div class="view-toggle-group" id="projectViewToggleGroup">
+              <button class="view-toggle active" data-mode="list">List</button>
+              <button class="view-toggle" data-mode="schedule">Schedule</button>
+              <button class="view-toggle" data-mode="board">Board</button>
+              <button class="view-toggle" data-mode="calendar">Calendar</button>
+              <button class="view-toggle hide-for-employee" data-mode="team">👥 Team</button>
+              <button class="view-toggle" data-mode="activity">📋 Activity</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="editProjectBtn">✏️ Edit</button>
+            <button class="btn btn-danger btn-sm" id="deleteProjectBtn">🗑</button>
+            <button class="btn btn-secondary btn-sm" id="backToTasksBtn">← Back</button>
+          </div>
+        </div>
+
+        <!-- Project Filter Bar with Assignee Filter -->
+        <div class="filter-bar" id="projectFilterBar">
+          <div class="filter-group">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="my">My Tasks</button>
+            <button class="filter-btn" data-filter="today">Today</button>
+            <button class="filter-btn" data-filter="overdue">Overdue</button>
+          </div>
+          <div class="filter-group">
+            <select class="input-select" id="projectAssigneeFilter" style="min-width: 150px;">
+              <option value="">All Assignees</option>
+            </select>
+            <select class="input-select" id="projectSortBy" style="min-width: 120px;">
+              <option value="due-date">Sort: Due Date</option>
+              <option value="priority">Sort: Priority</option>
+              <option value="assignee">Sort: Assignee</option>
+              <option value="status">Sort: Status</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="project-team-info" id="projectTeamInfo"></div>
+
+        <!-- Project health strip — populated by UI.renderProjectHealthStrip() -->
+        <div class="project-health-strip" id="projectHealthStrip"></div>
+
+        <!-- Project team utilization strip — per-member project-scoped load, populated by UI.renderProjectTeamUtilization() -->
+        <div class="project-team-utilization" id="projectTeamUtilizationStrip"></div>
+
+        <div class="project-edit-box" id="projectEditBox">
+          <label style="color: var(--text-sub);">Name:</label>
+          <input type="text" class="project-edit-input" id="editProjectName" style="width:160px;">
+          <label style="color: var(--text-sub);">Icon:</label>
+          <input type="text" class="project-edit-input" id="editProjectIcon" style="width:60px;">
+          <label style="color: var(--text-sub);">Color:</label>
+          <input type="color" id="editProjectColor" style="width:60px; height:40px; border:none; border-radius:8px; cursor:pointer;">
+          <label style="color: var(--text-sub);">Privacy:</label>
+          <select class="project-edit-input" id="editProjectPrivacy" style="width:120px;">
+            <option value="personal">🔒 Personal</option>
+            <option value="team">👥 Team</option>
+          </select>
+          <label class="role-upper-only" style="color: var(--text-sub);">Visible to:</label>
+          <select class="project-edit-input role-upper-only" id="editProjectVisibilityRole" style="width:170px;">
+            <option value="everyone">🌐 Everyone</option>
+            <option value="leads">👥 Leads+</option>
+            <option value="upper">🛡 Upper only</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="saveProjectBtn">Save</button>
+          <button class="btn btn-secondary btn-sm" id="cancelEditBtn">Cancel</button>
+        </div>
+
+        <div class="filter-bar" id="projectFilterBar">
+          <button class="filter-btn active" data-filter="all">📋 All</button>
+          <button class="filter-btn" data-filter="backlog">📥 Backlog</button>
+          <button class="filter-btn" data-filter="today">☀️ Today</button>
+          <button class="filter-btn" data-filter="week">📅 Week</button>
+          <button class="filter-btn" data-filter="overdue">⚠️ Overdue</button>
+          <button class="filter-btn" data-filter="done">✅ Done</button>
+        </div>
+
+        <div class="input-row">
+          <div class="input-icon">+</div>
+          <input type="text" class="task-input" id="projectTaskInput" placeholder="Add task to project..." aria-label="Add task to current project">
+          <div class="input-controls">
+            <select class="input-select" id="projectInputTemplate" title="Use Template">
+              <option value="">📋 From Template</option>
+            </select>
+            <select class="input-select" id="projectInputType">
+              <option value="task" selected>📋 Task</option>
+              <option value="event">📅 Event</option>
+            </select>
+            <select class="input-select" id="projectInputStatus">
+              <option value="todo" selected>📝 Todo</option>
+              <option value="in-progress">🔄 In Progress</option>
+              <option value="in-review">👀 In Review</option>
+              <option value="blocked">🚫 Blocked</option>
+              <option value="testing">🧪 Testing</option>
+            </select>
+            <select class="input-select" id="projectInputPriority">
+              <option value="low" selected>🟢 Low</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+            <select class="input-select" id="projectInputAssignee"></select>
+            <input type="date" class="input-date" id="projectInputDate">
+            <input type="time" class="input-time" id="projectInputTime">
+            <input type="number" class="input-select" id="projectInputTimeEstimate" placeholder="Est. (min)" style="width:80px;" title="Time Estimate (minutes)">
+            <button class="btn btn-primary btn-sm" id="addProjectTaskBtn">Add</button>
+          </div>
+        </div>
+
+        <div class="tasks-container" id="projectTasksContainer"></div>
+        
+        <!-- Project Team View -->
+        <div id="projectTeamView" class="hidden" style="padding: 20px;">
+          <div class="project-team-header">
+            <h3 id="projectTeamTitle">Team View</h3>
+            <div class="project-team-actions">
+              <button class="btn btn-secondary btn-sm" id="inviteTeamMemberBtn">+ Invite More</button>
+              <button class="btn btn-secondary btn-sm" id="manageRolesBtn">Manage Roles</button>
+            </div>
+          </div>
+          <div id="projectTeamMembersList"></div>
+        </div>
+
+        <!-- Project Activity Timeline -->
+        <div id="projectActivityView" class="hidden" style="padding: 20px;">
+          <h3>Project Activity</h3>
+          <div id="projectActivityTimeline"></div>
+        </div>
+      </section>
+
+      <!-- DELEGATIONS VIEW -->
+      <section id="viewDelegations" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title" id="delegationsTitle">📤 Delegations</h1>
+          <div class="header-controls">
+            <button class="btn btn-secondary btn-sm" id="backFromDelegationsBtn">← Back</button>
+          </div>
+        </div>
+
+        <!-- Delegation Metrics Card -->
+        <div class="delegation-metrics-card">
+          <div class="delegation-metrics-header">
+            <h3>Your Delegations (This Week)</h3>
+            <button class="btn btn-secondary btn-xs" id="viewDelegationDetailsBtn">View Details</button>
+          </div>
+          <div class="delegation-metrics-grid">
+            <div class="delegation-metric">
+              <div class="delegation-metric-label">Total Delegated</div>
+              <div class="delegation-metric-value" id="metricTotalDelegated">0</div>
+            </div>
+            <div class="delegation-metric success">
+              <div class="delegation-metric-label">✅ Completed</div>
+              <div class="delegation-metric-value" id="metricCompleted">0</div>
+            </div>
+            <div class="delegation-metric warning">
+              <div class="delegation-metric-label">🟡 In Progress</div>
+              <div class="delegation-metric-value" id="metricInProgress">0</div>
+            </div>
+            <div class="delegation-metric danger">
+              <div class="delegation-metric-label">🔴 Overdue</div>
+              <div class="delegation-metric-value" id="metricOverdue">0</div>
+            </div>
+            <div class="delegation-metric">
+              <div class="delegation-metric-label">Completion Rate</div>
+              <div class="delegation-metric-value" id="metricCompletionRate">0%</div>
+            </div>
+            <div class="delegation-metric">
+              <div class="delegation-metric-label">Avg Time to Close</div>
+              <div class="delegation-metric-value" id="metricAvgTime">0 days</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delegation Filter Tabs -->
+        <div class="filter-bar" id="delegationFilterBar">
+          <button class="filter-btn active" data-filter="outgoing">📤 Delegated by Me</button>
+          <button class="filter-btn" data-filter="incoming">📥 Delegated to Me</button>
+        </div>
+
+        <!-- Sub-tabs for Delegated by Me -->
+        <div class="filter-bar" id="delegationSubFilterBar" style="margin-top: 12px;">
+          <button class="filter-btn active" data-subfilter="all">📋 All Delegated</button>
+          <button class="filter-btn" data-subfilter="pending">📝 Pending (Todo)</button>
+          <button class="filter-btn" data-subfilter="in-progress">🔄 In Progress</button>
+          <button class="filter-btn" data-subfilter="week">📅 Due This Week</button>
+          <button class="filter-btn" data-subfilter="overdue">⚠️ Overdue</button>
+          <select class="input-select" id="delegationSortBy" style="margin-left: auto; min-width: 150px;">
+            <option value="recent">Sort: Most Recent</option>
+            <option value="people">Sort: By People</option>
+            <option value="due-date">Sort: Due Date</option>
+            <option value="priority">Sort: Priority</option>
+          </select>
+        </div>
+
+        <!-- Delegation Input Form (for Delegated by Me) -->
+        <div class="input-row" id="delegationInputRow" style="display:none;">
+          <div class="input-icon">+</div>
+          <input type="text" class="task-input" id="delegationInput" placeholder="Delegate a new task...">
+          <div class="input-controls">
+            <select class="input-select" id="delegationInputType">
+              <option value="task" selected>📋 Task</option>
+              <option value="event">📅 Event</option>
+            </select>
+            <select class="input-select" id="delegationInputStatus">
+              <option value="todo" selected>📝 Todo</option>
+              <option value="in-progress">🔄 In Progress</option>
+              <option value="in-review">👀 In Review</option>
+              <option value="blocked">🚫 Blocked</option>
+              <option value="testing">🧪 Testing</option>
+            </select>
+            <select class="input-select" id="delegationInputPriority">
+              <option value="low" selected>🟢 Low</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+            <select class="input-select" id="delegationInputAssignee">
+              <option value="">Assign to...</option>
+            </select>
+            <select class="input-select" id="delegationInputProject">
+              <option value="">No Project</option>
+            </select>
+            <input type="date" class="input-date" id="delegationInputDate">
+            <input type="time" class="input-time" id="delegationInputTime">
+            <input type="number" class="input-select" id="delegationInputTimeEstimate" placeholder="Est. (min)" style="width:80px;" title="Time Estimate (minutes)">
+            <button class="btn btn-primary btn-sm" id="addDelegationBtn">Delegate</button>
+          </div>
+        </div>
+
+        <!-- Delegated Tasks Table View -->
+        <div class="delegation-table-container">
+          <table class="delegation-table" id="delegationTable">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>To/From</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Last Updated</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="delegationTableBody">
+              <!-- Will be populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Grouped by Person View -->
+        <div id="delegationGroupedView" style="display:none;">
+          <!-- Will be populated dynamically -->
+        </div>
+      </section>
+
+      <!-- SHIFTS VIEW -->
+      <section id="viewShifts" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title">🕐 Shift Workspace</h1>
+          <div class="header-controls">
+            <div class="shift-ws-date-nav">
+              <button class="btn btn-secondary btn-xs" id="shiftWsPrevBtn" title="Previous period" aria-label="Previous period">◂</button>
+              <input type="date" id="shiftWsDate" class="input-select" aria-label="Active shift date">
+              <button class="btn btn-secondary btn-xs" id="shiftWsTodayBtn" title="Jump to today">Today</button>
+              <button class="btn btn-secondary btn-xs" id="shiftWsNextBtn" title="Next period" aria-label="Next period">▸</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="shiftWsManageBtn" title="Manage shifts">⚙️ Manage shifts</button>
+            <button class="btn btn-secondary btn-sm" id="backFromShiftsBtn">← Back</button>
+          </div>
+        </div>
+
+        <!-- Mode tabs + filter bar + search -->
+        <div class="shift-ws-toolbar">
+          <div class="shift-ws-mode-tabs" role="tablist" aria-label="Shift workspace mode">
+            <button class="shift-ws-mode-tab active" data-mode="day" role="tab" aria-selected="true" title="Day — groups by shift for one date">📋 Day</button>
+            <button class="shift-ws-mode-tab" data-mode="week" role="tab" aria-selected="false" title="Week — member × day grid">📆 Week</button>
+            <button class="shift-ws-mode-tab" data-mode="coverage" role="tab" aria-selected="false" title="Coverage — headcount per shift per day">📊 Coverage</button>
+          </div>
+          <input type="text" class="shift-ws-search" id="shiftWsSearch" placeholder="Search members…" aria-label="Search shift members">
+          <select class="input-select" id="shiftWsRole" aria-label="Filter by role">
+            <option value="">All roles</option>
+            <option value="upper">Upper Management</option>
+            <option value="manager">Manager</option>
+            <option value="lead">Lead</option>
+            <option value="employee">Employee</option>
+          </select>
+          <select class="input-select shift-ws-day-only" id="shiftWsShiftFilter" aria-label="Filter by shift (Day mode)">
+            <option value="">All shifts</option>
+          </select>
+          <label class="shift-ws-toggle" title="Show only members with no shift in the current range">
+            <input type="checkbox" id="shiftWsUnassigned">
+            <span>Unassigned only</span>
+          </label>
+        </div>
+
+        <!-- Coverage strip (Day mode) -->
+        <div class="shift-ws-coverage-strip" id="shiftWsCoverageStrip" aria-live="polite"></div>
+
+        <!-- Bulk action bar -->
+        <div class="shift-ws-bulk-bar" id="shiftWsBulkBar" aria-hidden="true">
+          <div class="shift-ws-bulk-count"><span id="shiftWsBulkCount">0</span> selected</div>
+          <select class="input-select" id="shiftWsBulkShift" aria-label="Target shift">
+            <option value="">Choose shift…</option>
+          </select>
+          <select class="input-select" id="shiftWsBulkRange" aria-label="Apply to range">
+            <option value="day">This day</option>
+            <option value="week">This week (7 days)</option>
+            <option value="2weeks">Next 2 weeks</option>
+            <option value="month">Next 4 weeks</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="shiftWsBulkApply">Apply</button>
+          <button class="btn btn-secondary btn-sm" id="shiftWsBulkClear" title="Clear selection">Clear</button>
+          <button class="btn btn-secondary btn-sm" id="shiftWsCopyForwardBtn" title="Copy all assignments from today to the next day/week">📋 Copy forward</button>
+        </div>
+
+        <!-- Active filter chips -->
+        <div class="shift-ws-active-filters" id="shiftWsActiveFilters" aria-live="polite"></div>
+
+        <!-- Mode containers -->
+        <div class="shift-ws-mode-container active" id="shiftWsModeDay" data-mode="day">
+          <div id="shiftWsDayBody"></div>
+        </div>
+        <div class="shift-ws-mode-container" id="shiftWsModeWeek" data-mode="week">
+          <div id="shiftWsWeekBody"></div>
+        </div>
+        <div class="shift-ws-mode-container" id="shiftWsModeCoverage" data-mode="coverage">
+          <div id="shiftWsCoverageBody"></div>
+        </div>
+
+        <!-- Legacy container kept so any external caller that looks it up still finds something -->
+        <div id="shiftBoardListContainer" class="hidden" aria-hidden="true"></div>
+
+        <!-- Quick-assign popover (Week mode cell click) -->
+        <div class="shift-ws-popover" id="shiftWsPopover" role="menu" aria-hidden="true"></div>
+
+        <!-- Copy-forward confirm (used when there are existing assignments in the target range) -->
+        <div class="shift-ws-confirm-strip" id="shiftWsConfirmStrip" aria-hidden="true"></div>
+      </section>
+
+      <!-- SHIFT SCHEDULE VIEW -->
+      <section id="viewShiftSchedule" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title">📅 My Shift Schedule</h1>
+          <div class="header-controls">
+            <button class="btn btn-secondary btn-sm" id="backFromScheduleBtn">← Back</button>
+          </div>
+        </div>
+
+        <div class="shift-schedule-container">
+          <!-- Month calendar with shift colors -->
+          <div id="shiftScheduleCalendar" class="shift-calendar"></div>
+          
+          <!-- Upcoming shifts list -->
+          <div class="upcoming-shifts-panel">
+            <h3>Upcoming Shifts</h3>
+            <div id="upcomingShiftsList" class="shifts-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKLOAD VIEW (legacy shell retained for route compatibility; empty because #workload auto-redirects into the Team Workspace's Rows mode) -->
+      <section id="viewWorkload" class="hidden" aria-hidden="true"></section>
+
+      <!-- CALLBACKS VIEW -->
+      <section id="viewCallbacks" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title">📞 Callbacks</h1>
+          <div class="header-controls">
+            <button class="btn btn-primary btn-sm" id="callbackAddBtn" title="Log a new callback (shortcut: n)">+ New callback</button>
+            <button class="btn btn-secondary btn-sm" id="backFromCallbacksBtn">← Back</button>
+          </div>
+        </div>
+
+        <!-- Urgent alert banner (upper management: overdue from past shifts) -->
+        <div class="callback-alert-banner" id="callbackAlertBanner" aria-live="polite"></div>
+
+        <!-- Mode tabs + filter bar -->
+        <div class="callback-toolbar">
+          <div class="callback-mode-tabs" role="tablist" aria-label="Callback scope">
+            <button class="callback-mode-tab active" data-scope="mine" role="tab" aria-selected="true" title="Callbacks assigned to you">👤 Mine</button>
+            <button class="callback-mode-tab callback-role-lead" data-scope="team" role="tab" aria-selected="false" title="Callbacks for your team">👥 Team</button>
+            <button class="callback-mode-tab callback-role-upper" data-scope="all" role="tab" aria-selected="false" title="All callbacks across the organisation">🌐 All</button>
+          </div>
+          <input type="text" class="callback-search" id="callbackSearch" placeholder="Search contact, phone, reason…" aria-label="Search callbacks">
+          <select class="input-select" id="callbackStatusFilter" aria-label="Filter by status">
+            <option value="active">Active (pending + overdue)</option>
+            <option value="pending">Pending only</option>
+            <option value="overdue">Overdue only</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="all">All</option>
+          </select>
+          <select class="input-select" id="callbackAssigneeFilter" aria-label="Filter by assignee">
+            <option value="">All members</option>
+          </select>
+          <select class="input-select" id="callbackShiftFilter" aria-label="Filter by shift">
+            <option value="">All shifts</option>
+          </select>
+          <input type="date" class="input-select" id="callbackDateFilter" aria-label="Filter by shift date" style="max-width: 160px;">
+        </div>
+
+        <!-- KPIs strip -->
+        <div class="callback-kpis" id="callbackKpis"></div>
+
+        <!-- Active filter chips -->
+        <div class="callback-active-filters" id="callbackActiveFilters" aria-live="polite"></div>
+
+        <!-- Buckets -->
+        <div class="callback-buckets" id="callbackBuckets"></div>
+      </section>
+
+      <!-- ESCALATIONS VIEW -->
+      <section id="viewEscalations" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title" id="escalationsTitle">🚨 Escalations & Approvals</h1>
+          <div class="header-controls">
+            <button class="btn btn-primary btn-sm" id="escalateNewTaskBtn">+ Escalate Task</button>
+            <button class="btn btn-secondary btn-sm" id="backFromEscalationsBtn">← Back</button>
+          </div>
+        </div>
+
+        <!-- Escalation Filter Tabs -->
+        <div class="filter-bar" id="escalationFilterBar">
+          <button class="filter-btn active" data-filter="pending">🔔 Pending My Review</button>
+          <button class="filter-btn" data-filter="sent">📤 Sent by Me</button>
+          <button class="filter-btn" data-filter="approved">✅ Approved</button>
+          <button class="filter-btn" data-filter="rejected">❌ Rejected</button>
+        </div>
+
+        <!-- Escalation Stats -->
+        <div class="escalation-stats">
+          <div class="escalation-stat-card urgent">
+            <div class="escalation-stat-label">Urgent</div>
+            <div class="escalation-stat-value" id="escalationUrgent">0</div>
+          </div>
+          <div class="escalation-stat-card warning">
+            <div class="escalation-stat-label">Pending</div>
+            <div class="escalation-stat-value" id="escalationPending">0</div>
+          </div>
+          <div class="escalation-stat-card success">
+            <div class="escalation-stat-label">Approved Today</div>
+            <div class="escalation-stat-value" id="escalationApprovedToday">0</div>
+          </div>
+          <div class="escalation-stat-card">
+            <div class="escalation-stat-label">Avg Response</div>
+            <div class="escalation-stat-value" id="escalationAvgResponse">-</div>
+          </div>
+        </div>
+
+        <!-- Escalations List -->
+        <div class="escalations-container" id="escalationsContainer">
+          <!-- Escalations will be populated here -->
+        </div>
+      </section>
+
+      <!-- PRIORITY QUEUE VIEW -->
+      <section id="viewPriorityQueue" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title">⚡ Priority Queue</h1>
+          <div class="header-controls">
+            <button class="btn btn-secondary btn-sm" id="backFromPriorityQueueBtn">← Back</button>
+          </div>
+        </div>
+
+        <div class="priority-queue-container">
+          <!-- Critical Section -->
+          <div class="priority-section critical">
+            <div class="priority-section-header">
+              <span class="priority-section-icon">🔴</span>
+              <span class="priority-section-title">CRITICAL - Needs Immediate Action</span>
+              <span class="priority-section-count" id="criticalCount">0</span>
+            </div>
+            <div class="priority-section-content" id="criticalTasks">
+              <!-- Critical tasks will be populated here -->
+            </div>
+          </div>
+
+          <!-- Urgent Section -->
+          <div class="priority-section urgent">
+            <div class="priority-section-header">
+              <span class="priority-section-icon">🟠</span>
+              <span class="priority-section-title">URGENT - Due Today/Overdue</span>
+              <span class="priority-section-count" id="urgentCount">0</span>
+            </div>
+            <div class="priority-section-content" id="urgentTasks">
+              <!-- Urgent tasks will be populated here -->
+            </div>
+          </div>
+
+          <!-- Review Required Section -->
+          <div class="priority-section review">
+            <div class="priority-section-header">
+              <span class="priority-section-icon">👀</span>
+              <span class="priority-section-title">REVIEW REQUIRED - Awaiting Your Action</span>
+              <span class="priority-section-count" id="reviewCount">0</span>
+            </div>
+            <div class="priority-section-content" id="reviewTasks">
+              <!-- Review tasks will be populated here -->
+            </div>
+          </div>
+
+          <!-- High Priority Section -->
+          <div class="priority-section high">
+            <div class="priority-section-header">
+              <span class="priority-section-icon">🟡</span>
+              <span class="priority-section-title">HIGH PRIORITY - Due This Week</span>
+              <span class="priority-section-count" id="highPriorityCount">0</span>
+            </div>
+            <div class="priority-section-content" id="highPriorityTasks">
+              <!-- High priority tasks will be populated here -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAGER DASHBOARD VIEW -->
+      <section id="viewDashboard" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title">📊 Manager Dashboard</h1>
+          <div class="header-controls">
+            <select class="input-select" id="dashboardTimeframe">
+              <option value="week">This Week</option>
+              <option value="month">This Month</option>
+              <option value="all">All Time</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="backFromDashboardBtn">← Back</button>
+          </div>
+        </div>
+
+        <!-- Overdue callbacks alert (upper management) -->
+        <div class="callback-alert-banner" id="dashboardCallbackAlert" aria-live="polite"></div>
+
+        <!-- Team Health Summary -->
+        <div class="dashboard-summary-cards">
+          <div class="dashboard-card">
+            <div class="dashboard-card-label">Completion Rate</div>
+            <div class="dashboard-card-value" id="dashboardCompletionRate">0%</div>
+            <div class="dashboard-card-trend" id="dashboardCompletionTrend"></div>
+          </div>
+          <div class="dashboard-card warning">
+            <div class="dashboard-card-label">Overdue Tasks</div>
+            <div class="dashboard-card-value" id="dashboardOverdue">0</div>
+            <div class="dashboard-card-sub" id="dashboardOverdueChange"></div>
+          </div>
+          <div class="dashboard-card">
+            <div class="dashboard-card-label">Team Capacity</div>
+            <div class="dashboard-card-value" id="dashboardCapacity">0%</div>
+            <div class="dashboard-card-sub">utilized</div>
+          </div>
+          <div class="dashboard-card">
+            <div class="dashboard-card-label">Avg Days to Close</div>
+            <div class="dashboard-card-value" id="dashboardAvgDays">0</div>
+            <div class="dashboard-card-sub">days</div>
+          </div>
+          <div class="dashboard-card">
+            <div class="dashboard-card-label">On Break</div>
+            <div class="dashboard-card-value" id="dashboardBreakCount">0</div>
+            <div class="dashboard-card-sub" id="dashboardBreakLunchSub">0 currently on shift</div>
+          </div>
+          <div class="dashboard-card">
+            <div class="dashboard-card-label">At Lunch</div>
+            <div class="dashboard-card-value" id="dashboardLunchCount">0</div>
+            <div class="dashboard-card-sub">Live shift status</div>
+          </div>
+        </div>
+
+        <!-- Team Performance -->
+        <div class="dashboard-section">
+          <h3>Team Performance</h3>
+          <div id="teamPerformanceChart"></div>
+        </div>
+
+        <!-- Project Status -->
+        <div class="dashboard-section">
+          <h3>Project Status</h3>
+          <div id="projectStatusList"></div>
+        </div>
+
+        <!-- Issues Requiring Attention -->
+        <div class="dashboard-section">
+          <h3>Issues Requiring Attention</h3>
+          <div id="dashboardAlerts"></div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="dashboard-section">
+          <h3>Recent Activity</h3>
+          <div id="dashboardRecentActivity"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section id="viewSettings" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title">⚙️ Settings</h1>
+          <button class="btn btn-secondary btn-sm" id="backFromSettingsBtn">← Back</button>
+        </div>
+
+        <div class="settings-section role-upper-only">
+          <h3 class="settings-title">👁️ Visibility (upper management)</h3>
+          <div class="settings-row">
+            <label class="settings-label">
+              Allow employees to see <em>all</em> team member tasks in shared projects
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+                Off by default — employees see only their own tasks inside shared projects.
+                Leads and upper management always see everyone.
+              </div>
+            </label>
+            <div class="toggle-switch" id="toggleShowAllTasks"></div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="settings-title">📅 Schedule View</h3>
+          <div class="settings-row">
+            <label class="settings-label">Start hour (0-23):</label>
+            <input type="number" class="settings-input" id="settingStartHour" min="0" max="23" value="6">
+          </div>
+          <div class="settings-row">
+            <label class="settings-label">End hour (0-23):</label>
+            <input type="number" class="settings-input" id="settingEndHour" min="0" max="23" value="22">
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="settings-title">🎨 Theme</h3>
+          <div class="settings-row">
+            <label class="settings-label">Color theme:</label>
+            <select class="input-select" id="settingTheme">
+              <option value="dark">🌙 Dark</option>
+              <option value="light">☀️ Light</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="saveSettingsBtn">💾 Save Settings</button>
+      </section>
+
+      <!-- NOTES VIEW -->
+      <section id="viewNotes" class="hidden">
+        <div class="header-row">
+          <h1 class="page-title">📝 Notes Workspace</h1>
+          <div class="header-controls">
+            <button class="btn btn-secondary btn-sm" data-action="notes-rename-notebook">✏️ Rename Notebook</button>
+            <button class="btn btn-primary btn-sm" data-action="notes-new-notebook">+ Notebook</button>
+          </div>
+        </div>
+
+        <div class="notes-layout">
+          <aside class="notes-panel">
+            <div class="notes-subsection-title">Notebooks</div>
+            <div class="notes-notebooks-list" id="notesNotebookList"></div>
+            <div class="notes-panel-header">
+              <div class="notes-current-book" id="notesCurrentNotebookName">📘 Notebook</div>
+              <button class="btn btn-secondary btn-xs" data-action="notes-new-page">+ Page</button>
+            </div>
+            <div class="notes-subsection-title">Pages</div>
+            <div class="notes-pages-list" id="notesPageList"></div>
+          </aside>
+
+          <section class="notes-editor-wrap">
+            <div class="notes-toolbar" id="notesToolbar">
+              <button class="notes-tool-btn" data-action="notes-cmd" data-cmd="bold" title="Bold"><b>B</b></button>
+              <button class="notes-tool-btn" data-action="notes-cmd" data-cmd="italic" title="Italic"><i>I</i></button>
+              <button class="notes-tool-btn" data-action="notes-cmd" data-cmd="underline" title="Underline"><u>U</u></button>
+              <button class="notes-tool-btn" data-action="notes-cmd" data-cmd="insertUnorderedList" title="Bullets">Bullets</button>
+              <button class="notes-tool-btn" data-action="notes-cmd" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+              <button class="notes-tool-btn" data-action="notes-cmd" data-cmd="formatBlock" data-value="H2" title="Heading">H2</button>
+              <button class="notes-tool-btn" data-action="notes-cmd" data-cmd="formatBlock" data-value="P" title="Paragraph">P</button>
+              <button class="notes-tool-btn color" data-action="notes-cmd" data-cmd="foreColor" data-value="#ef4444" title="Red text">A</button>
+              <button class="notes-tool-btn color" data-action="notes-cmd" data-cmd="foreColor" data-value="#10b981" title="Green text">A</button>
+              <button class="notes-tool-btn color" data-action="notes-cmd" data-cmd="foreColor" data-value="#3b82f6" title="Blue text">A</button>
+              <button class="notes-tool-btn color" data-action="notes-cmd" data-cmd="hiliteColor" data-value="#7c5e00" title="Highlight">🖍</button>
+              <button class="notes-tool-btn danger" data-action="notes-delete-page" title="Delete page">🗑</button>
+            </div>
+
+            <input type="text" id="notesPageTitle" class="notes-page-title" placeholder="Untitled page">
+            <div id="notesEditor" class="notes-editor" contenteditable="true"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-overlay" id="editModalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title">✏️ Edit Task</div>
+        <button class="btn-icon" id="closeEditModalBtn" title="Close">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="full">
+          <label>Task Description</label>
+          <textarea id="editText"></textarea>
+        </div>
+
+        <div>
+          <label>Type</label>
+          <select id="editType">
+            <option value="task">📋 Task</option>
+            <option value="event">📅 Event</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Status</label>
+          <select id="editStatus">
+            <option value="todo">📝 Todo</option>
+            <option value="in-progress">🔄 In Progress</option>
+            <option value="in-review">👀 In Review</option>
+            <option value="blocked">🚫 Blocked</option>
+            <option value="testing">🧪 Testing</option>
+            <option value="done">✅ Done</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Priority</label>
+          <select id="editPriority">
+            <option value="low">🟢 Low</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Assigned To</label>
+          <select id="editAssignee"></select>
+        </div>
+
+        <div>
+          <label>Time Estimate (min)</label>
+          <input type="number" id="editTimeEstimate" min="0" value="0">
+        </div>
+
+        <div>
+          <label>Project</label>
+          <select id="editProject"></select>
+        </div>
+
+        <div>
+          <label>Due Date</label>
+          <input type="date" id="editDate">
+        </div>
+
+        <div>
+          <label>Time</label>
+          <input type="time" id="editTime">
+        </div>
+
+        <div>
+          <label>Repeat</label>
+          <select id="editRecurrence">
+            <option value="none">🔁 No Repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+
+        <div class="full">
+          <div class="recur-options" id="editRecurOptions">
+            <div id="editRecurWeekly" class="hidden" style="display:flex; gap:4px;">
+              <span class="day-check" data-day="0">Su</span>
+              <span class="day-check" data-day="1">Mo</span>
+              <span class="day-check" data-day="2">Tu</span>
+              <span class="day-check" data-day="3">We</span>
+              <span class="day-check" data-day="4">Th</span>
+              <span class="day-check" data-day="5">Fr</span>
+              <span class="day-check" data-day="6">Sa</span>
+            </div>
+            <div id="editRecurMonthly" class="hidden" style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.8rem; color:var(--text-sub);">Day:</span>
+              <input type="number" id="editRecurMonthlyDay" min="1" max="31" value="1" class="input-select" style="width:70px;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelEditModalBtn">Cancel</button>
+        <button class="btn btn-danger" id="deleteFromModalBtn">Delete</button>
+        <button class="btn btn-primary" id="saveEditModalBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD USER MODAL -->
+  <div class="modal-overlay" id="addUserModalOverlay" aria-hidden="true">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <div class="modal-title">👤 Add Team Member</div>
+        <button class="btn-icon" id="closeAddUserModalBtn" title="Close">✕</button>
+      </div>
+
+      <div style="display: grid; gap: 16px;">
+        <div>
+          <label>Full Name</label>
+          <input type="text" id="newUserName" placeholder="John Doe">
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" id="newUserEmail" placeholder="john@company.com">
+        </div>
+        <div>
+          <label>Role</label>
+          <select id="newUserRole">
+            <option value="employee">👤 Employee</option>
+            <option value="lead">🎯 Lead</option>
+            <option value="manager">👔 Manager</option>
+            <option value="upper">👑 Upper Management</option>
+          </select>
+        </div>
+        <div>
+          <label>Reports To</label>
+          <select id="newUserReportsTo"></select>
+        </div>
+        <div>
+          <label>Assign Shift</label>
+          <select id="newUserShift">
+            <option value="">No Shift</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelAddUserBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveAddUserBtn">Add Member</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD PROJECT MODAL -->
+  <div class="modal-overlay" id="addProjectModalOverlay" aria-hidden="true">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <div class="modal-title">📁 Create Project</div>
+        <button class="btn-icon" id="closeAddProjectModalBtn" title="Close">✕</button>
+      </div>
+
+      <div style="display: grid; gap: 16px;">
+        <div>
+          <label>Project Name</label>
+          <input type="text" id="newProjectName" placeholder="Q1 Marketing Campaign">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div>
+            <label>Icon</label>
+            <input type="text" id="newProjectIcon" placeholder="📁" value="📁">
+          </div>
+          <div>
+            <label>Color</label>
+            <input type="color" id="newProjectColor" value="#6366f1" style="width:100%; height:42px; border:none; border-radius:8px; cursor:pointer;">
+          </div>
+        </div>
+        <div>
+          <label>Privacy</label>
+          <select id="newProjectPrivacy">
+            <option value="personal">🔒 Personal - Only I can see this</option>
+            <option value="team">👥 Team - Assign team members</option>
+          </select>
+        </div>
+        <div id="newProjectVisibilityWrapper" class="hidden">
+          <label>Who can see this project? <span style="color:var(--text-muted); font-weight:400;">(upper management only)</span></label>
+          <select id="newProjectVisibilityRole">
+            <option value="everyone">🌐 Everyone (employees, leads, upper management)</option>
+            <option value="leads">👥 Leads &amp; upper management only</option>
+            <option value="upper">🛡 Upper management only</option>
+          </select>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">
+            Employees still only see their own tasks inside shared projects.
+          </div>
+        </div>
+        <div id="newProjectTeamWrapper" class="hidden">
+          <label>Assign Team Members</label>
+          <select id="newProjectTeam" multiple style="min-height: 120px;"></select>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Hold Ctrl/Cmd to select multiple</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelAddProjectBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveAddProjectBtn">Create Project</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- NOTIFICATION PANEL -->
+  <div class="notification-panel" id="notificationPanel">
+    <div class="notification-panel-header">
+      <h3>Notifications</h3>
+      <button class="btn-icon" id="closeNotificationPanel">✕</button>
+    </div>
+    <div class="notification-panel-actions">
+      <button class="btn btn-secondary btn-xs" id="markAllReadBtn">Mark All Read</button>
+    </div>
+    <div class="notification-list" id="notificationList"></div>
+  </div>
+
+  <!-- TASK DETAIL PANEL -->
+  <div class="task-detail-panel" id="taskDetailPanel">
+    <div class="task-detail-header">
+      <h3 id="taskDetailTitle">Task Details</h3>
+      <button class="btn-icon" id="closeTaskDetail">✕</button>
+    </div>
+    <div class="task-detail-content">
+      <div class="task-detail-tabs">
+        <button class="task-detail-tab active" data-tab="comments">💬 Comments</button>
+        <button class="task-detail-tab" data-tab="activity">📋 Activity</button>
+        <button class="task-detail-tab" data-tab="timeline">📅 Timeline</button>
+        <button class="task-detail-tab" data-tab="dependencies">🔗 Dependencies</button>
+        <button class="task-detail-tab" data-tab="attachments">📎 Attachments</button>
+        <button class="task-detail-tab" data-tab="time">⏱️ Time</button>
+      </div>
+      <div class="task-detail-tab-content" id="taskDetailTabContent">
+        <!-- Content will be dynamically loaded -->
+      </div>
+    </div>
+  </div>
+
+  <!-- BULK ACTIONS BAR -->
+  <div class="bulk-actions-bar" id="bulkActionsBar" style="display:none;">
+    <div class="bulk-actions-info">
+      <span id="bulkSelectedCount">0</span> tasks selected
+      <button class="btn-icon" id="bulkClearBtn" title="Clear Selection">✕</button>
+    </div>
+    <div class="bulk-actions-controls">
+      <select class="input-select" id="bulkAssignee">
+        <option value="">Assign To...</option>
+      </select>
+      <select class="input-select" id="bulkPriority">
+        <option value="">Change Priority...</option>
+        <option value="low">🟢 Low</option>
+        <option value="medium">🟡 Medium</option>
+        <option value="high">🔴 High</option>
+      </select>
+      <select class="input-select" id="bulkStatus">
+        <option value="">Change Status...</option>
+        <option value="todo">📝 Todo</option>
+        <option value="in-progress">🔄 In Progress</option>
+        <option value="in-review">👀 In Review</option>
+        <option value="blocked">🚫 Blocked</option>
+        <option value="testing">🧪 Testing</option>
+        <option value="done">✅ Done</option>
+      </select>
+      <select class="input-select" id="bulkProject">
+        <option value="">Move to Project...</option>
+      </select>
+      <button class="btn btn-danger btn-sm" id="bulkDeleteBtn">🗑 Delete</button>
+    </div>
+  </div>
+
+  <!-- ADVANCED SEARCH MODAL -->
+  <div class="modal-overlay" id="advancedSearchModalOverlay" aria-hidden="true">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <div class="modal-title">🔎 Advanced Search</div>
+        <button class="btn-icon" id="closeAdvancedSearchBtn" title="Close">✕</button>
+      </div>
+
+      <div style="display: grid; gap: 16px; padding: 20px;">
+        <div>
+          <label>Keywords</label>
+          <input type="text" id="advSearchText" placeholder="Task name or description...">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div>
+            <label>Assigned To</label>
+            <select id="advSearchAssignee">
+              <option value="">Any Team Member</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Created By</label>
+            <select id="advSearchCreator">
+              <option value="">Anyone</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Priority</label>
+            <select id="advSearchPriority">
+              <option value="">Any Priority</option>
+              <option value="low">🟢 Low</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Status</label>
+            <select id="advSearchStatus">
+              <option value="">Any Status</option>
+              <option value="todo">📝 Todo</option>
+              <option value="in-progress">🔄 In Progress</option>
+              <option value="in-review">👀 In Review</option>
+              <option value="blocked">🚫 Blocked</option>
+              <option value="testing">🧪 Testing</option>
+              <option value="done">✅ Done</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label>Project</label>
+          <select id="advSearchProject">
+            <option value="">All Projects</option>
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div>
+            <label>Due Date From</label>
+            <input type="date" id="advSearchDateFrom">
+          </div>
+
+          <div>
+            <label>Due Date To</label>
+            <input type="date" id="advSearchDateTo">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <label>
+            <input type="checkbox" id="advSearchIncludeDone">
+            Include Completed Tasks
+          </label>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--border);">
+          <button class="btn btn-secondary" id="cancelAdvSearchBtn">Cancel</button>
+          <button class="btn btn-secondary" id="saveFilterBtn">💾 Save as Filter</button>
+          <button class="btn btn-primary" id="executeAdvSearchBtn">Search</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED FILTERS MODAL -->
+  <div class="modal-overlay" id="savedFiltersModalOverlay" aria-hidden="true">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <div class="modal-title">💾 Saved Filters</div>
+        <button class="btn-icon" id="closeSavedFiltersBtn" title="Close">✕</button>
+      </div>
+
+      <div id="savedFiltersList" style="padding: 20px; max-height: 400px; overflow-y: auto;">
+        <!-- Filters will be populated here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SHIFT MANAGEMENT MODAL -->
+  <div class="modal-overlay" id="shiftManagementOverlay" aria-hidden="true">
+    <div class="modal" style="max-width: 900px;">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Shift Management</div>
+        <button class="btn-icon" id="closeShiftManagementBtn" title="Close">✕</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 20px;">
+        
+        <!-- Shift List (Left) -->
+        <div id="shiftListPanel" style="border-right: 1px solid var(--border); padding-right: 20px;">
+          <h4 style="margin-bottom: 12px;">Shifts</h4>
+          <div id="shiftsList" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Shifts populated here -->
+          </div>
+          <button class="btn btn-primary btn-sm" id="addShiftBtn" style="margin-top: 12px; width: 100%;">+ Add Shift</button>
+        </div>
+
+        <!-- Team Assignment (Right) -->
+        <div>
+          <h4 style="margin-bottom: 12px;">Assign Team Members</h4>
+          <div style="margin-bottom: 12px;">
+            <label>Date</label>
+            <input type="date" id="shiftAssignDate" class="input-select" style="width: 100%;">
+          </div>
+          <div id="shiftTeamGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; max-height: 400px; overflow-y: auto;">
+            <!-- Team members displayed as draggable cards -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelShiftManagementBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveShiftManagementBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW / EDIT CALLBACK MODAL -->
+  <div class="modal-overlay" id="callbackModalOverlay" aria-hidden="true">
+    <div class="modal callback-modal">
+      <div class="modal-header">
+        <div class="modal-title" id="callbackModalTitle">📞 New callback</div>
+        <button class="btn-icon" id="closeCallbackModalBtn" title="Close">✕</button>
+      </div>
+      <div class="callback-form">
+        <div class="callback-form-grid">
+          <label>
+            Contact name *
+            <input type="text" id="cbFieldName" class="input-select" placeholder="Jane Smith">
+          </label>
+          <label>
+            Phone *
+            <input type="tel" id="cbFieldPhone" class="input-select" placeholder="+1 555 123 4567">
+          </label>
+          <label>
+            Email (optional)
+            <input type="email" id="cbFieldEmail" class="input-select" placeholder="jane@example.com">
+          </label>
+          <label>
+            Priority
+            <select id="cbFieldPriority" class="input-select">
+              <option value="normal">🟢 Normal</option>
+              <option value="high">🟡 High</option>
+              <option value="urgent">🔴 Urgent</option>
+            </select>
+          </label>
+          <label class="callback-form-full">
+            Reason for callback *
+            <input type="text" id="cbFieldReason" class="input-select" placeholder="Return quote on new policy…">
+          </label>
+          <label class="callback-form-full">
+            Notes
+            <textarea id="cbFieldNotes" rows="2" placeholder="Context, previous conversation, preferred time to call…"></textarea>
+          </label>
+          <label>
+            Assigned to
+            <select id="cbFieldAssignee" class="input-select"></select>
+          </label>
+          <label>
+            Shift date
+            <input type="date" id="cbFieldShiftDate" class="input-select">
+          </label>
+          <label>
+            Shift
+            <select id="cbFieldShift" class="input-select">
+              <option value="">Auto (from assignee's schedule)</option>
+            </select>
+          </label>
+          <label>
+            Due time (optional)
+            <input type="time" id="cbFieldDueTime" class="input-select">
+          </label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelCallbackBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveCallbackBtn">Save callback</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETE CALLBACK MODAL -->
+  <div class="modal-overlay" id="callbackCompleteOverlay" aria-hidden="true">
+    <div class="modal callback-complete-modal">
+      <div class="modal-header">
+        <div class="modal-title">✅ Complete callback</div>
+        <button class="btn-icon" id="closeCallbackCompleteBtn" title="Close">✕</button>
+      </div>
+      <div class="callback-complete-body">
+        <div class="callback-complete-summary" id="cbCompleteSummary"></div>
+        <label>
+          Outcome
+          <div class="callback-outcome-grid" role="radiogroup" aria-label="Outcome">
+            <label class="callback-outcome-opt"><input type="radio" name="cbOutcome" value="reached" checked><span>📞 Reached</span></label>
+            <label class="callback-outcome-opt"><input type="radio" name="cbOutcome" value="voicemail"><span>📬 Voicemail</span></label>
+            <label class="callback-outcome-opt"><input type="radio" name="cbOutcome" value="no-answer"><span>🔕 No answer</span></label>
+            <label class="callback-outcome-opt"><input type="radio" name="cbOutcome" value="wrong-number"><span>❌ Wrong number</span></label>
+          </div>
+        </label>
+        <label>
+          Notes (optional)
+          <textarea id="cbCompleteNotes" rows="3" placeholder="Outcome details, next steps…"></textarea>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelCallbackCompleteBtn">Cancel</button>
+        <button class="btn btn-primary" id="confirmCallbackCompleteBtn">Mark complete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESCHEDULE CALLBACK MODAL -->
+  <div class="modal-overlay" id="callbackRescheduleOverlay" aria-hidden="true">
+    <div class="modal callback-reschedule-modal">
+      <div class="modal-header">
+        <div class="modal-title">⏭ Reschedule callback</div>
+        <button class="btn-icon" id="closeCallbackRescheduleBtn" title="Close">✕</button>
+      </div>
+      <div class="callback-reschedule-body">
+        <div class="callback-complete-summary" id="cbRescheduleSummary"></div>
+        <label>
+          Next shift date
+          <input type="date" id="cbRescheduleDate" class="input-select">
+        </label>
+        <label>
+          Reassign to (optional)
+          <select id="cbRescheduleAssignee" class="input-select"><option value="">Keep same assignee</option></select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelCallbackRescheduleBtn">Cancel</button>
+        <button class="btn btn-primary" id="confirmCallbackRescheduleBtn">Reschedule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECURRING SHIFT PATTERN MODAL -->
+  <div class="modal-overlay" id="shiftPatternModalOverlay" aria-hidden="true">
+    <div class="modal shift-pattern-modal">
+      <div class="modal-header">
+        <div class="modal-title">↻ Recurring shift for <span id="shiftPatternUserName"></span></div>
+        <button class="btn-icon" id="closeShiftPatternBtn" title="Close">✕</button>
+      </div>
+      <div class="shift-pattern-body">
+        <div class="shift-pattern-section">
+          <h4>Existing patterns</h4>
+          <div id="shiftPatternList"></div>
+        </div>
+        <div class="shift-pattern-section">
+          <h4>Add new pattern</h4>
+          <div class="shift-pattern-form">
+            <label>
+              Shift
+              <select id="shiftPatternShiftSelect" class="input-select"></select>
+            </label>
+            <label>
+              Days of the week
+              <div class="shift-pattern-days">
+                <label class="shift-pattern-day"><input type="checkbox" class="shift-pattern-day-check" value="1"><span>Mon</span></label>
+                <label class="shift-pattern-day"><input type="checkbox" class="shift-pattern-day-check" value="2"><span>Tue</span></label>
+                <label class="shift-pattern-day"><input type="checkbox" class="shift-pattern-day-check" value="3"><span>Wed</span></label>
+                <label class="shift-pattern-day"><input type="checkbox" class="shift-pattern-day-check" value="4"><span>Thu</span></label>
+                <label class="shift-pattern-day"><input type="checkbox" class="shift-pattern-day-check" value="5"><span>Fri</span></label>
+                <label class="shift-pattern-day"><input type="checkbox" class="shift-pattern-day-check" value="6"><span>Sat</span></label>
+                <label class="shift-pattern-day"><input type="checkbox" class="shift-pattern-day-check" value="0"><span>Sun</span></label>
+              </div>
+              <div class="shift-pattern-day-presets">
+                <button type="button" class="btn btn-secondary btn-xs" data-preset="weekdays">Weekdays</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-preset="weekend">Weekend</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-preset="mwf">Mon/Wed/Fri</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-preset="tth">Tue/Thu</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-preset="all">Every day</button>
+                <button type="button" class="btn btn-secondary btn-xs" data-preset="none">Clear</button>
+              </div>
+            </label>
+            <label>
+              Start date
+              <input type="date" id="shiftPatternStart" class="input-select">
+            </label>
+            <label>
+              End date (optional)
+              <input type="date" id="shiftPatternEnd" class="input-select">
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelShiftPatternBtn">Close</button>
+        <button class="btn btn-primary" id="saveShiftPatternBtn">Add pattern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESCALATE TASK MODAL -->
+  <div class="modal-overlay" id="escalateModalOverlay" aria-hidden="true">
+    <div class="modal" style="max-width: 550px;">
+      <div class="modal-header">
+        <div class="modal-title">🚨 Escalate Task for Approval</div>
+        <button class="btn-icon" id="closeEscalateModalBtn" title="Close">✕</button>
+      </div>
+
+      <div style="display: grid; gap: 16px; padding: 20px;">
+        <div>
+          <label>Select Task to Escalate</label>
+          <select id="escalateTaskSelect" style="width: 100%;">
+            <option value="">Choose a task...</option>
+          </select>
+        </div>
+
+        <div id="escalateTaskPreview" class="escalate-task-preview" style="display: none;">
+          <!-- Task preview will be shown here -->
+        </div>
+
+        <div>
+          <label>Send to (Reviewer)</label>
+          <select id="escalateToSelect" style="width: 100%;">
+            <option value="">Choose reviewer...</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Priority Level</label>
+          <select id="escalatePriority" style="width: 100%;">
+            <option value="normal">🟢 Normal - Review when available</option>
+            <option value="high">🟡 High - Review within 24 hours</option>
+            <option value="urgent">🔴 Urgent - Immediate review needed</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Reason for Escalation</label>
+          <textarea id="escalateReason" placeholder="Explain why this task needs review/approval..." rows="3" style="width: 100%;"></textarea>
+        </div>
+
+        <div>
+          <label>Requested Action</label>
+          <select id="escalateAction" style="width: 100%;">
+            <option value="approve">✅ Approval Required</option>
+            <option value="review">👀 Review & Feedback</option>
+            <option value="decision">🤔 Decision Needed</option>
+            <option value="signoff">✍️ Sign-off Required</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelEscalateBtn">Cancel</button>
+        <button class="btn btn-primary" id="submitEscalateBtn">🚨 Send for Approval</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS CONTEXT MENU -->
+  <div class="quick-actions-menu" id="quickActionsMenu" style="display: none;">
+    <div class="quick-actions-header">Quick Actions</div>
+    <button class="quick-action-item" data-action="mark-progress">🔄 Mark as In Progress</button>
+    <button class="quick-action-item" data-action="mark-review">👀 Submit for Review</button>
+    <button class="quick-action-item" data-action="mark-done">✅ Mark as Done</button>
+    <div class="quick-actions-divider"></div>
+    <button class="quick-action-item" data-action="escalate">🚨 Escalate</button>
+    <button class="quick-action-item" data-action="reassign">👤 Reassign...</button>
+    <button class="quick-action-item" data-action="change-priority">📌 Change Priority...</button>
+    <button class="quick-action-item" data-action="move-project">📁 Move to Project...</button>
+    <div class="quick-actions-divider"></div>
+    <button class="quick-action-item" data-action="add-dependency">🔗 Add Dependency</button>
+    <button class="quick-action-item" data-action="add-comment">💬 Add Comment</button>
+    <button class="quick-action-item" data-action="duplicate">📋 Duplicate Task</button>
+    <div class="quick-actions-divider"></div>
+    <button class="quick-action-item danger" data-action="delete">🗑 Delete</button>
+  </div>
+
+  <!-- QUICK REASSIGN SUBMENU -->
+  <div class="quick-submenu" id="quickReassignMenu" style="display: none;">
+    <div class="quick-submenu-header">Reassign to:</div>
+    <div id="quickReassignList">
+      <!-- Team members will be populated here -->
+    </div>
+  </div>
+
+  <!-- QUICK PRIORITY SUBMENU -->
+  <div class="quick-submenu" id="quickPriorityMenu" style="display: none;">
+    <div class="quick-submenu-header">Set Priority:</div>
+    <button class="quick-submenu-item" data-priority="low">🟢 Low</button>
+    <button class="quick-submenu-item" data-priority="medium">🟡 Medium</button>
+    <button class="quick-submenu-item" data-priority="high">🔴 High</button>
+  </div>
+
+  <!-- QUICK PROJECT SUBMENU -->
+  <div class="quick-submenu" id="quickProjectMenu" style="display: none;">
+    <div class="quick-submenu-header">Move to Project:</div>
+    <div id="quickProjectList">
+      <!-- Projects will be populated here -->
+    </div>
+  </div>
+
+  <!-- KEYBOARD SHORTCUTS HELP MODAL -->
+  <!-- REBALANCE MODAL -->
+  <div class="modal-overlay" id="rebalanceModalOverlay" aria-hidden="true" role="dialog" aria-labelledby="rebalanceModalTitle">
+    <div class="modal" style="max-width: 720px;">
+      <div class="modal-header">
+        <div class="modal-title" id="rebalanceModalTitle">⚖️ Rebalance Workload</div>
+        <button class="btn-icon" id="closeRebalanceModalBtn" title="Close" aria-label="Close">✕</button>
+      </div>
+      <div class="rebalance-body">
+        <div class="rebalance-source" id="rebalanceSource"></div>
+        <div class="rebalance-controls">
+          <label for="rebalanceTargetSelect" style="font-size: 0.8rem; color: var(--text-muted);">Reassign selected to:</label>
+          <select id="rebalanceTargetSelect" class="input-select" style="flex: 1; min-width: 220px;"></select>
+          <button class="btn btn-secondary btn-xs" id="rebalanceSelectAllBtn">Select all</button>
+          <button class="btn btn-secondary btn-xs" id="rebalanceSelectOverdueBtn">Select overdue</button>
+        </div>
+        <div class="rebalance-tasks" id="rebalanceTasks"></div>
+        <div class="rebalance-footer">
+          <span class="rebalance-selected-count" id="rebalanceSelectedCount">0 selected</span>
+          <button class="btn btn-secondary btn-sm" id="rebalanceCancelBtn">Cancel</button>
+          <button class="btn btn-primary btn-sm" id="rebalanceConfirmBtn">Reassign</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM SAVE VIEW MODAL -->
+  <div class="modal-overlay" id="teamSaveViewModalOverlay" aria-hidden="true" role="dialog" aria-labelledby="teamSaveViewTitle">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <div class="modal-title" id="teamSaveViewTitle">💾 Save Team View</div>
+        <button class="btn-icon" id="closeTeamSaveViewBtn" title="Close" aria-label="Close">✕</button>
+      </div>
+      <div style="padding: 16px 4px; display: flex; flex-direction: column; gap: 12px;">
+        <label style="font-size: 0.8rem; color: var(--text-muted);">View name</label>
+        <input type="text" id="teamSaveViewName" placeholder="e.g. Overloaded managers" autocomplete="off">
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button class="btn btn-secondary btn-sm" id="teamSaveViewCancelBtn">Cancel</button>
+          <button class="btn btn-primary btn-sm" id="teamSaveViewConfirmBtn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="shortcutsModalOverlay" aria-hidden="true" role="dialog" aria-labelledby="shortcutsModalTitle">
+    <div class="modal" style="max-width: 520px;">
+      <div class="modal-header">
+        <div class="modal-title" id="shortcutsModalTitle">⌨️ Keyboard Shortcuts</div>
+        <button class="btn-icon" id="closeShortcutsModalBtn" title="Close" aria-label="Close">✕</button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><kbd>/</kbd><span>Focus the search bar</span></div>
+        <div class="shortcut-row"><kbd>n</kbd><span>Jump to the quick-add task input</span></div>
+        <div class="shortcut-row"><kbd>?</kbd><span>Show this shortcut list</span></div>
+        <div class="shortcut-row"><kbd>Esc</kbd><span>Close the top modal, popover, or sidebar</span></div>
+        <div class="shortcut-row"><kbd>g</kbd><kbd>t</kbd><span>Go to Tasks</span></div>
+        <div class="shortcut-row"><kbd>g</kbd><kbd>m</kbd><span>Go to My Tasks</span></div>
+        <div class="shortcut-row"><kbd>g</kbd><kbd>d</kbd><span>Go to Dashboard</span></div>
+        <div class="shortcut-row"><kbd>g</kbd><kbd>w</kbd><span>Go to Team Workspace</span></div>
+        <div class="shortcut-row"><kbd>g</kbd><kbd>s</kbd><span>Go to Shift Workspace</span></div>
+        <div class="shortcut-row"><kbd>g</kbd><kbd>c</kbd><span>Go to Callbacks</span></div>
+        <div class="shortcut-row"><kbd>n</kbd><span>Callbacks view: log a new callback</span></div>
+        <div class="shortcut-row"><kbd>1</kbd>&hairsp;/&hairsp;<kbd>2</kbd>&hairsp;/&hairsp;<kbd>3</kbd>&hairsp;/&hairsp;<kbd>4</kbd><span>Team: switch Cards / Rows / Timeline / Matrix</span></div>
+        <div class="shortcut-row"><kbd>r</kbd><span>Team: open Rebalance for focused member</span></div>
+        <div class="shortcut-row"><kbd>1</kbd>&hairsp;/&hairsp;<kbd>2</kbd>&hairsp;/&hairsp;<kbd>3</kbd><span>Shift Workspace: switch Day / Week / Coverage</span></div>
+        <div class="shortcut-row"><kbd>←</kbd>&hairsp;<kbd>→</kbd><span>Shift Workspace: previous / next period</span></div>
+        <div class="shortcut-row"><kbd>t</kbd><span>Shift Workspace: jump to today</span></div>
+        <div class="shortcut-row"><kbd>b</kbd><span>Shift Workspace: focus bulk-assign</span></div>
+        <div class="shortcut-row"><kbd>c</kbd><span>Shift Workspace: copy all shifts to next day</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="modules/events.js"></script>
+  <script src="modules/utils.js"></script>
+  <script src="modules/state.js"></script>
+  <script src="modules/store.js"></script>
+  <script src="modules/ui.js"></script>
+  <script src="modules/domain/tasks.js"></script>
+  <script src="modules/domain/projects.js"></script>
+  <script src="modules/domain/delegations.js"></script>
+  <script src="modules/domain/escalations.js"></script>
+  <script src="modules/domain/shifts.js"></script>
+  <script src="modules/domain/callbacks.js"></script>
+  <script src="modules/domain/notes.js"></script>
+  <script src="modules/views/taskList.js"></script>
+  <script src="modules/views/project.js"></script>
+  <script src="modules/views/team.js"></script>
+  <script src="modules/views/delegations.js"></script>
+  <script src="modules/views/escalations.js"></script>
+  <script src="modules/views/dashboard.js"></script>
+  <script src="modules/views/shifts.js"></script>
+  <script src="modules/views/callbacks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
